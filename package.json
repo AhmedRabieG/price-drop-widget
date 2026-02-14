@@ -1,0 +1,18 @@
+{
+  "scripts": {
+    "start": "node server/index.js",
+    "bundle-size": "node tools/bundle-size.js"
+  },
+  "dependencies": {
+    "compression": "^1.8.1",
+    "express": "^5.2.1"
+  },
+  "name": "widget-task",
+  "version": "1.0.0",
+  "description": "This repo contains:",
+  "main": "index.js",
+  "devDependencies": {},
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

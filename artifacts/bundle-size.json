@@ -1,0 +1,30 @@
+{
+  "generatedAt": "2026-02-14T01:01:15.718Z",
+  "files": [
+    {
+      "file": "server/assets/price-drop-widget.min.js",
+      "bytes": 27395,
+      "gzipBytes": 5672
+    },
+    {
+      "file": "userscript/price-drop-injector.user.js",
+      "bytes": 27395,
+      "gzipBytes": 5672
+    },
+    {
+      "file": "widget/dist/widget.esm.js",
+      "bytes": 9565,
+      "gzipBytes": 3218
+    },
+    {
+      "file": "widget/dist/widget.umd.js",
+      "bytes": 9565,
+      "gzipBytes": 3218
+    },
+    {
+      "file": "embed/price-drop.html",
+      "bytes": 6122,
+      "gzipBytes": 2205
+    }
+  ]
+}

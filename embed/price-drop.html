@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Price Drop Notification</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #1a202c;
+      background: transparent;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.07);
+    }
+    .name {
+      font-size: 12px;
+      color: #718096;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 2px;
+    }
+    .price {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1a202c;
+      margin-bottom: 12px;
+    }
+    .label {
+      display: block;
+      font-size: 11px;
+      color: #718096;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      font-weight: 500;
+    }
+    .row {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      align-items: stretch;
+    }
+    .email {
+      flex: 1 1 140px;
+      min-width: 0;
+      padding: 8px 10px;
+      height: 38px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      color: #1a202c;
+      background: #fff;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .email:focus {
+      border-color: #2b6cb0;
+      box-shadow: 0 0 0 3px rgba(43, 108, 176, 0.2);
+    }
+    .email.err {
+      border-color: #e53e3e;
+      box-shadow: 0 0 0 3px rgba(229, 62, 62, 0.15);
+    }
+    .btn {
+      flex: 0 0 auto;
+      appearance: none;
+      background: #2b6cb0;
+      color: #fff;
+      border: none;
+      padding: 0 16px;
+      height: 38px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: filter .15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn:hover:not(:disabled) { filter: brightness(1.1); }
+    .btn:disabled { opacity: .6; cursor: default; }
+    .msg {
+      margin: 8px 0 0;
+      font-size: 12px;
+      min-height: 16px;
+    }
+    @media (max-width: 300px) {
+      .row { flex-direction: column; }
+      .btn { width: 100%; }
+      .email { flex: 1 1 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <p class="name" id="pdw-name"></p>
+    <p class="price" id="pdw-price"></p>
+    <label class="label" for="pdw-email">Notify me when price drops</label>
+    <div class="row">
+      <input type="email" id="pdw-email" class="email" placeholder="your@email.com" autocomplete="email">
+      <button type="button" id="pdw-btn" class="btn">Notify me</button>
+    </div>
+    <p class="msg" id="pdw-msg" role="status" aria-live="polite"></p>
+  </div>
+
+  <script>
+    (function() {
+      const params = new URLSearchParams(window.location.search);
+      const name    = params.get('title') || params.get('name') || '';
+      const price   = params.get('price') || '';
+      const url     = params.get('url') || '';
+      const apiBase = params.get('apiBase') || window.location.origin;
+
+      document.getElementById('pdw-name').textContent = name;
+      document.getElementById('pdw-price').textContent = price;
+
+      const emailEl = document.getElementById('pdw-email');
+      const btnEl   = document.getElementById('pdw-btn');
+      const msgEl   = document.getElementById('pdw-msg');
+
+      // Restore saved email
+      try {
+        const saved = localStorage.getItem('pdw_email');
+        if (saved) emailEl.value = saved;
+      } catch (_) {}
+
+      function setMsg(text, color) {
+        msgEl.textContent = text;
+        msgEl.style.color = color || '';
+      }
+
+      btnEl.addEventListener('click', function() {
+        const email = emailEl.value.trim();
+        msgEl.textContent = '';
+        emailEl.classList.remove('err');
+
+        const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRe.test(email)) {
+          setMsg('❌ Please enter a valid email.', '#e53e3e');
+          emailEl.classList.add('err');
+          emailEl.focus();
+          return;
+        }
+
+        btnEl.disabled = true;
+        btnEl.textContent = 'Sending…';
+
+        fetch(apiBase + '/subscribe-price-drop', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email, product: { name: name, price: price, url: url } })
+        })
+        .then(function(r) {
+          return r.json().then(function(d) { return { status: r.status, data: d }; });
+        })
+        .then(function(resp) {
+          if (resp.data.ok) {
+            setMsg('✅ You\'ll be notified when the price drops!', '#276749');
+            btnEl.textContent = 'Subscribed ✓';
+            try { localStorage.setItem('pdw_email', email); } catch (_) {}
+            try { window.parent.postMessage({ type: 'pdw:subscribed', email: email, url: url }, '*'); } catch (_) {}
+          } else if (resp.status === 409) {
+            setMsg('ℹ️ This email is already subscribed.', '#805ad5');
+            btnEl.disabled = false;
+            btnEl.textContent = 'Notify me';
+          } else if (resp.status === 400) {
+            setMsg('❌ Invalid email address.', '#e53e3e');
+            emailEl.classList.add('err');
+            btnEl.disabled = false;
+            btnEl.textContent = 'Notify me';
+          } else {
+            setMsg('⚠️ Server error — please try again.', '#c05621');
+            btnEl.disabled = false;
+            btnEl.textContent = 'Notify me';
+          }
+        })
+        .catch(function() {
+          setMsg('⚠️ Network error — is the server running?', '#c05621');
+          btnEl.disabled = false;
+          btnEl.textContent = 'Notify me';
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

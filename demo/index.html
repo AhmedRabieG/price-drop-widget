@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Price Drop — Demo</title>
+  <!--
+    STRICT CSP — no unsafe-inline, no unsafe-eval, no external origins.
+    Content-Security-Policy:
+      default-src 'none'; script-src 'self'; style-src 'self';
+      connect-src 'self' http://localhost:3000;
+      frame-src 'self'; img-src 'self' data:;
+      object-src 'none'; base-uri 'none';
+  -->
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' http://localhost:3000; frame-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none';">
+  <link rel="stylesheet" href="/demo/demo.css">
+</head>
+<body>
+  <h1>💸 Price Drop — Dev Demo</h1>
+
+  <h2>Endpoints</h2>
+  <table>
+    <thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><span class="badge post">POST</span></td>
+        <td><code>/subscribe-price-drop</code></td>
+        <td>Subscribe email — JSON or form-encoded</td>
+      </tr>
+      <tr>
+        <td><span class="badge get">GET</span></td>
+        <td><code>/assets/price-drop-widget.min.js</code></td>
+        <td>UMD widget bundle — cached + Brotli/Gzip</td>
+      </tr>
+      <tr>
+        <td><span class="badge get">GET</span></td>
+        <td><code>/embed/price-drop.html</code></td>
+        <td>iframe embed page (CSP-strict, same-origin fetch)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Simulation Rules</h2>
+  <div class="rule">
+    <strong>409</strong> — email starts with <code>test+</code> (e.g. <code>test+deal@gmail.com</code>)<br>
+    <strong>500</strong> — ~10% random chance on valid requests<br>
+    <strong>Latency</strong> — 0.8–2.8 s simulated delay
+  </div>
+
+  <h2>API Tester</h2>
+  <div class="btn-group">
+    <button class="run-btn" data-test="200">▶ 200 valid</button>
+    <button class="run-btn" data-test="400">▶ 400 invalid email</button>
+    <button class="run-btn" data-test="409">▶ 409 already subscribed</button>
+    <button class="run-btn" data-test="form">▶ form-encoded</button>
+  </div>
+  <pre id="console-out" aria-live="polite">Click a button to test an endpoint…</pre>
+  <p class="csp-note">
+    ✅ Strict CSP: <code>script-src 'self'; style-src 'self'</code> — zero inline scripts or styles.
+    Open DevTools Console to verify no CSP violations.
+  </p>
+
+  <h2>CSS Custom Properties (theming)</h2>
+  <p class="info">Override on the host container to theme the widget:</p>
+  <pre id="theme-example" class="code-block"></pre>
+
+  <h2>Live Iframe Embed</h2>
+  <iframe
+    id="embed-frame"
+    src="/embed/price-drop.html?name=Sony+WH-1000XM5&price=%24279.99&url=https%3A%2F%2Fwww.amazon.com%2Fdp%2FB09XS7JWHH"
+    title="Price Drop Widget"
+    loading="lazy"
+  ></iframe>
+
+  <h2>curl Examples</h2>
+  <pre id="curl-examples" class="code-block"></pre>
+
+  <script src="/demo/demo.js"></script>
+</body>
+</html>
